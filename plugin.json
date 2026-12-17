@@ -1,0 +1,19 @@
+{
+  "name": "deep-researcher",
+  "displayName": "Deep Researcher (Keyless + Max Omni)",
+  "version": "2.2.0",
+  "description": "分级深度研究插件（仅显式触发）：默认普通版 100% 零 API Key 免费运行（Anthropic 调研编排 + 宿主联网 + OpenAlex/arXiv/GitHub/HN/Wikipedia 与 HTML/PDF 全文精读）；显式指定 max 时启用多智能体 Max 版，按需接入 YDDM 云端点穿透封闭生态，无 YDDM Key 时自动无缝降级为纯公开免 Key Max 版。",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "深度研究：对比主流开源向量数据库在十亿级规模下的延迟、内存成本与架构取舍",
+    "用 deep research max 深度研究：结合论文、X/Reddit 开发者实测与知乎拆解评估最新 Agent 框架优劣",
+    "用 deep research max 深度调研某消费硬件赛道：交叉核验官方参数、1688 供应链底价与小红书/京东真实买家差评"
+  ],
+  "author": {
+    "name": "Lvmonz",
+    "url": "https://github.com/Lvmonz"
+  },
+  "homepage": "https://github.com/Lvmonz/deep-researcher#readme",
+  "repository": "https://github.com/Lvmonz/deep-researcher",
+  "license": "MIT"
+}

@@ -1,0 +1,13 @@
+.yddm_credentials.json
+.yddm_*.json
+.env
+.env.*
+!.env.example
+.DS_Store
+*.log
+*.tmp
+*.bak
+mcp_config.local.json
+config.local.json
+.worktrees/
+node_modules/

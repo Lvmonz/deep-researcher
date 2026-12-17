@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "web-data": {
+      "command": "node",
+      "args": [
+        "./skills/deep-researcher/scripts/local-research-mcp.mjs"
+      ]
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "name": "deep-researcher",
+  "version": "2.2.0",
+  "description": "Cross-client Deep Researcher Skill & Zero-Key MCP data engine (Anthropic methodology + OpenAlex/arXiv/GitHub/HN/Wikipedia + HTML/PDF full-text reader + optional YDDM Max Mode with automatic Keyless Degraded fallback).",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "start": "node skills/deep-researcher/scripts/local-research-mcp.mjs",
+    "start:keyless": "node skills/deep-researcher/scripts/local-research-mcp.mjs --no-yddm",
+    "status": "node skills/deep-researcher/scripts/local-research-mcp.mjs --cli research_env_status '{}'",
+    "setup": "node scripts/setup.mjs",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "license": "MIT"
+}

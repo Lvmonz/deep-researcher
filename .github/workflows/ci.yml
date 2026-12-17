@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Node ${{ matrix.node }} on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+        node: [20, 22, 24]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js ${{ matrix.node }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+
+      - name: Validate JSON manifests & repository hygiene
+        run: |
+          node -e "
+            const fs = require('fs');
+            for (const f of ['package.json', 'plugin.json', 'mcp_config.json']) {
+              JSON.parse(fs.readFileSync(f, 'utf8'));
+            }
+            const forbidden = ['.yddm_credentials.json', '.env'];
+            for (const f of forbidden) {
+              if (fs.existsSync(f)) throw new Error('Forbidden secret file present: ' + f);
+            }
+            console.log('Manifest & hygiene check passed.');
+          "
+
+      - name: Run unit and protocol tests
+        run: node --test tests/*.test.mjs
+
+      - name: Verify CLI status in keyless degraded mode
+        run: node skills/deep-researcher/scripts/local-research-mcp.mjs --no-yddm --cli research_env_status '{}'
