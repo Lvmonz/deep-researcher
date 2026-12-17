@@ -200,6 +200,23 @@ function isOwnedMcpEntry(entry) {
   return args.includes('local-research-mcp.mjs');
 }
 
+function resolveStableNodePath() {
+  const fromPath = hasBinary('node');
+  if (fromPath) {
+    try {
+      const ver = execFileSync(fromPath, ['-p', 'process.versions.node.split(".")[0]'], {
+        encoding: 'utf8',
+        stdio: ['ignore', 'pipe', 'ignore'],
+        timeout: 2000,
+      }).trim();
+      if (Number(ver) >= 20) return fromPath;
+    } catch {
+      // Fallback to process.execPath
+    }
+  }
+  return process.execPath;
+}
+
 function buildMcpArgs(mode) {
   return mode === 'keyless' ? [MCP_SCRIPT_PATH, '--no-yddm'] : [MCP_SCRIPT_PATH];
 }
@@ -267,11 +284,12 @@ function setupAntigravity(paths, mode, dryRun) {
 
   const mcpPath = path.join(pluginDir, 'mcp_config.json');
   const existingMcp = readJsonSafe(mcpPath, null);
+  const nodeBin = resolveStableNodePath();
   const desired = {
     mcpServers: {
       ...(existingMcp?.mcpServers && typeof existingMcp.mcpServers === 'object' ? existingMcp.mcpServers : {}),
       'web-data': {
-        command: process.execPath,
+        command: nodeBin,
         args: buildMcpArgs(mode),
       },
     },
@@ -333,7 +351,7 @@ function setupCodex(paths, mode, dryRun, env = process.env) {
       }
       execFileSync(
         codexBin,
-        ['mcp', 'add', MCP_SERVER_KEY, '--', process.execPath, ...buildMcpArgs(mode)],
+        ['mcp', 'add', MCP_SERVER_KEY, '--', resolveStableNodePath(), ...buildMcpArgs(mode)],
         { env, stdio: 'ignore', timeout: 4000 }
       );
       mcpStatus = existing ? 'updated' : 'added';
@@ -408,7 +426,7 @@ function setupClaude(paths, mode, dryRun, env = process.env) {
       }
       execFileSync(
         claudeBin,
-        ['mcp', 'add', '--scope', 'user', MCP_SERVER_KEY, '--', process.execPath, ...buildMcpArgs(mode)],
+        ['mcp', 'add', '--scope', 'user', MCP_SERVER_KEY, '--', resolveStableNodePath(), ...buildMcpArgs(mode)],
         { env, stdio: 'ignore', timeout: 4000 }
       );
       mcpResult = { status: hasExisting ? 'updated_via_cli' : 'added_via_cli' };
@@ -417,7 +435,7 @@ function setupClaude(paths, mode, dryRun, env = process.env) {
     mcpResult = mergeJsonMcpEntry(
       paths.claudeUserJson,
       MCP_SERVER_KEY,
-      { command: process.execPath, args: buildMcpArgs(mode) },
+      { command: resolveStableNodePath(), args: buildMcpArgs(mode) },
       paths.backupDir,
       'claude-user-json',
       dryRun
@@ -438,7 +456,7 @@ function setupCursor(paths, mode, dryRun) {
   const mcp = mergeJsonMcpEntry(
     mcpPath,
     MCP_SERVER_KEY,
-    { command: process.execPath, args: buildMcpArgs(mode) },
+    { command: resolveStableNodePath(), args: buildMcpArgs(mode) },
     paths.backupDir,
     'cursor-mcp-json',
     dryRun
