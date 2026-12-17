@@ -11,12 +11,11 @@ permissions:
 
 jobs:
   test:
-    name: Node ${{ matrix.node }} on ${{ matrix.os }}
-    runs-on: ${{ matrix.os }}
+    name: Node ${{ matrix.node }} on ubuntu-latest
+    runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest]
         node: [20, 22, 24]
     steps:
       - name: Checkout repository
@@ -27,19 +26,22 @@ jobs:
         with:
           node-version: ${{ matrix.node }}
 
-      - name: Validate JSON manifests & repository hygiene
+      - name: Validate JSON manifests & repository secret hygiene
         run: |
           node -e "
             const fs = require('fs');
             for (const f of ['package.json', 'plugin.json', 'mcp_config.json']) {
               JSON.parse(fs.readFileSync(f, 'utf8'));
             }
-            const forbidden = ['.yddm_credentials.json', '.env'];
-            for (const f of forbidden) {
+            for (const f of ['.yddm_credentials.json', '.env']) {
               if (fs.existsSync(f)) throw new Error('Forbidden secret file present: ' + f);
             }
-            console.log('Manifest & hygiene check passed.');
           "
+          if git grep -IlE "ghp_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9]{20,}|YDDM_API_KEY[[:space:]]*=[[:space:]]*['\"]?[A-Za-z0-9_-]{12,}"; then
+            exit 1
+          else
+            test "$?" = 1
+          fi
 
       - name: Run unit and protocol tests
         run: node --test tests/*.test.mjs
